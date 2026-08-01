@@ -1,6 +1,5 @@
 import os
 import sys
-import zipfile
 import pandas as pd
 from whatsapp_router.data_loader import DataLoader
 from whatsapp_router.multimodal import MultimodalProcessor
@@ -8,6 +7,7 @@ from whatsapp_router.feature_extractor import FeatureExtractor
 from whatsapp_router.evidence_retriever import EvidenceRetriever
 from whatsapp_router.routing_engine import RoutingEngine
 from whatsapp_router.validator import OutputValidator
+from package_submission import prepare_submission_package
 
 def run_pipeline(data_dir: str = "dataset", output_file: str = "output.csv"):
     print("=" * 60)
@@ -84,33 +84,13 @@ def run_pipeline(data_dir: str = "dataset", output_file: str = "output.csv"):
     print("\nSample Routing Results:")
     print(output_df.head(10).to_string())
 
-    # Step 6: Create submission zip code.zip
+    # Step 6: Create submission zip containing clean code/ folder
     print("\n[5/5] Packaging solution into 'code.zip'...")
-    create_submission_zip("code.zip")
+    prepare_submission_package()
 
     print("\n" + "=" * 60)
     print("Pipeline Execution Completed Successfully!")
     print("=" * 60)
-
-def create_submission_zip(zip_filename: str = "code.zip"):
-    files_to_zip = [
-        "main.py",
-        "README.md",
-        "generate_dataset.py",
-        "whatsapp_router/__init__.py",
-        "whatsapp_router/data_loader.py",
-        "whatsapp_router/multimodal.py",
-        "whatsapp_router/feature_extractor.py",
-        "whatsapp_router/evidence_retriever.py",
-        "whatsapp_router/routing_engine.py",
-        "whatsapp_router/validator.py",
-    ]
-    with zipfile.ZipFile(zip_filename, "w", zipfile.ZIP_DEFLATED) as zipf:
-        for file in files_to_zip:
-            if os.path.exists(file):
-                zipf.write(file, file)
-                print(f"   Added {file} -> {zip_filename}")
-    print(f" -> Archive '{zip_filename}' successfully created.")
 
 if __name__ == "__main__":
     run_pipeline()
