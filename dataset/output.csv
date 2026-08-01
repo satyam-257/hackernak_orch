@@ -1,8 +1,111 @@
 message_id,action,message_type,reason,confidence,evidence_message_ids
-MSG_1001,notify,urgent,Urgent direct mention requiring immediate attention.,0.96,MSG_HIST_003
-MSG_1002,notify,business_update,Important transactional update for active order/payment.,0.95,none
-MSG_1003,mute,scam,"High risk scam indicators, unverified domain or suspicious link.",0.97,MSG_HIST_002
-MSG_1004,notify,payment,Payment notice or due reminder from group admin.,0.94,none
-MSG_1005,mute,promotion,Message from explicitly muted group.,0.93,none
-MSG_1006,notify,urgent,Urgent personal message from contact.,0.94,MSG_HIST_003
-MSG_1007,notify,personal,Family group admin communication during active hours.,0.9,MSG_HIST_003
+msg_023,digest,business_update,Routine business account communication.,0.81,none
+msg_091,notify,payment,Personal payment request or confirmation.,0.92,none
+msg_090,notify,personal,High engagement personal chat contact.,0.89,none
+msg_048,digest,personal,Group message routed to digest.,0.8,none
+msg_040,notify,personal,Direct user mention in conversation.,0.91,none
+msg_075,digest,business_update,Routine business account communication.,0.81,none
+msg_005,digest,personal,Group message routed to digest.,0.8,none
+msg_104,notify,personal,High engagement personal chat contact.,0.89,none
+msg_069,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_107,notify,personal,High engagement personal chat contact.,0.89,none
+msg_070,digest,personal,Group message routed to digest.,0.8,none
+msg_003,digest,business_update,Routine business account communication.,0.81,none
+msg_099,notify,personal,High engagement personal chat contact.,0.89,none
+msg_008,digest,business_update,Routine business account communication.,0.81,none
+msg_092,digest,business_update,Routine business account communication.,0.81,none
+msg_060,digest,personal,Group message routed to digest.,0.8,none
+msg_004,digest,business_update,Routine business account communication.,0.81,none
+msg_030,digest,personal,Group message routed to digest.,0.8,none
+msg_045,digest,personal,Group message routed to digest.,0.8,none
+msg_052,digest,business_update,Routine business account communication.,0.81,none
+msg_009,digest,personal,Group message routed to digest.,0.8,none
+msg_071,digest,personal,Group message routed to digest.,0.8,none
+msg_016,digest,personal,Group message routed to digest.,0.8,none
+msg_065,digest,business_update,Routine business account communication.,0.81,none
+msg_038,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_086,digest,business_update,Routine business account communication.,0.81,none
+msg_014,digest,promotion,Promotional offer batched into digest.,0.83,none
+msg_094,digest,promotion,Promotional offer batched into digest.,0.83,none
+msg_029,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_105,notify,personal,High engagement personal chat contact.,0.89,none
+msg_002,notify,personal,Direct user mention in conversation.,0.91,none
+msg_010,digest,business_update,Routine business account communication.,0.81,none
+msg_078,mute,scam,"High risk scam indicators, unverified domain or suspicious link.",0.87,none
+msg_013,mute,promotion,Promotional content in group chat.,0.87,none
+msg_018,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_044,digest,personal,Group message routed to digest.,0.8,none
+msg_032,digest,personal,Group message routed to digest.,0.8,none
+msg_106,notify,personal,High engagement personal chat contact.,0.89,none
+msg_006,digest,personal,Group message routed to digest.,0.8,none
+msg_109,digest,personal,Group message routed to digest.,0.8,none
+msg_108,digest,business_update,Routine business account communication.,0.81,none
+msg_019,digest,business_update,Routine business account communication.,0.81,none
+msg_088,digest,personal,Group message routed to digest.,0.8,none
+msg_056,notify,personal,Direct user mention in conversation.,0.91,none
+msg_027,digest,business_update,Routine business account communication.,0.81,none
+msg_050,digest,business_update,Routine business account communication.,0.81,none
+msg_083,digest,personal,Group message routed to digest.,0.8,none
+msg_063,digest,personal,Group message routed to digest.,0.8,none
+msg_033,digest,personal,Group message routed to digest.,0.8,none
+msg_061,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_020,digest,personal,Group message routed to digest.,0.8,none
+msg_017,digest,personal,Group message routed to digest.,0.8,none
+msg_058,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_026,digest,business_update,Routine business account communication.,0.81,none
+msg_047,digest,personal,Group message routed to digest.,0.8,none
+msg_046,digest,personal,Group message routed to digest.,0.8,none
+msg_042,digest,personal,Group message routed to digest.,0.8,none
+msg_079,digest,personal,Group message routed to digest.,0.8,none
+msg_098,notify,personal,High engagement personal chat contact.,0.89,none
+msg_037,digest,personal,Group message routed to digest.,0.8,none
+msg_007,digest,personal,Group message routed to digest.,0.8,none
+msg_085,digest,business_update,Routine business account communication.,0.81,none
+msg_001,digest,personal,Group message routed to digest.,0.8,none
+msg_021,digest,personal,Group message routed to digest.,0.8,none
+msg_028,digest,promotion,Promotional offer batched into digest.,0.83,none
+msg_012,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_064,digest,personal,Group message routed to digest.,0.8,none
+msg_103,notify,personal,High engagement personal chat contact.,0.89,none
+msg_031,digest,personal,Group message routed to digest.,0.8,none
+msg_057,notify,personal,Direct user mention in conversation.,0.91,none
+msg_087,digest,personal,Group message routed to digest.,0.8,none
+msg_067,digest,personal,Group message routed to digest.,0.8,none
+msg_039,notify,payment,Direct mention regarding pending payment or transaction.,0.93,none
+msg_082,digest,personal,Group message routed to digest.,0.8,none
+msg_066,digest,business_update,Routine business account communication.,0.81,none
+msg_049,digest,business_update,Routine business account communication.,0.81,none
+msg_015,digest,personal,Group message routed to digest.,0.8,none
+msg_051,digest,business_update,Routine business account communication.,0.81,none
+msg_097,notify,urgent,Urgent personal message from contact.,0.94,none
+msg_089,notify,personal,High engagement personal chat contact.,0.89,none
+msg_053,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_059,digest,personal,Group message routed to digest.,0.8,none
+msg_024,digest,business_update,Routine business account communication.,0.81,none
+msg_072,digest,personal,Group message routed to digest.,0.8,none
+msg_036,digest,business_update,Routine business account communication.,0.81,none
+msg_076,digest,business_update,Routine business account communication.,0.81,none
+msg_055,digest,personal,Group message routed to digest.,0.8,none
+msg_102,notify,personal,High engagement personal chat contact.,0.89,none
+msg_080,digest,personal,Group message routed to digest.,0.8,none
+msg_093,digest,business_update,Routine business account communication.,0.81,none
+msg_034,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_035,digest,business_update,Routine business account communication.,0.81,none
+msg_101,notify,personal,High engagement personal chat contact.,0.89,none
+msg_041,digest,business_update,Routine business account communication.,0.81,none
+msg_011,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_110,notify,urgent,Urgent personal message from contact.,0.94,none
+msg_095,notify,payment,Personal payment request or confirmation.,0.92,none
+msg_074,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_073,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_054,digest,personal,Group message routed to digest.,0.8,none
+msg_068,digest,personal,Group message routed to digest.,0.8,none
+msg_100,notify,urgent,Urgent personal message from contact.,0.94,none
+msg_062,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_096,notify,personal,High engagement personal chat contact.,0.89,none
+msg_043,mute,forward,Frequently forwarded message in general group.,0.89,none
+msg_077,digest,personal,Group message routed to digest.,0.8,none
+msg_081,digest,personal,Group message routed to digest.,0.8,none
+msg_025,digest,business_update,Routine business account communication.,0.81,none
+msg_084,digest,business_update,Routine business account communication.,0.81,none
+msg_022,digest,personal,Group message routed to digest.,0.8,none
