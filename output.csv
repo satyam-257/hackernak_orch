@@ -1,0 +1,8 @@
+message_id,action,message_type,reason,confidence,evidence_message_ids
+MSG_1001,notify,urgent,Urgent direct mention requiring immediate attention.,0.95,MSG_HIST_003
+MSG_1002,notify,business_update,Important transactional update for active order/payment.,0.94,none
+MSG_1003,mute,scam,"High risk scam indicators, unverified domain or suspicious link.",0.95,MSG_HIST_002
+MSG_1004,notify,payment,Payment notice or due reminder from group admin.,0.93,none
+MSG_1005,mute,promotion,Message from explicitly muted group.,0.92,none
+MSG_1006,notify,personal,High engagement personal chat contact.,0.88,MSG_HIST_003
+MSG_1007,digest,greeting,Routine family chat activity during quiet hours.,0.85,none

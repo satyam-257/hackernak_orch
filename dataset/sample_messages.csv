@@ -1,0 +1,3 @@
+message_id,action,message_type,reason,confidence,evidence_message_ids
+MSG_000,notify,urgent,Urgent mention from family member,0.95,MSG_HIST_003
+MSG_001,mute,scam,Unverified sender requesting bank details,0.98,MSG_HIST_002

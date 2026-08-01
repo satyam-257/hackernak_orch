@@ -1,0 +1,6 @@
+user_id,group_id,role,mute_state,reply_rate,dismissal_rate
+USR_101,GRP_501,admin,unmuted,0.8,0.05
+USR_101,GRP_502,member,unmuted,0.2,0.3
+USR_101,GRP_504,member,muted,0.01,0.85
+USR_102,GRP_501,admin,unmuted,0.9,0.02
+USR_103,GRP_502,member,muted,0.0,0.9

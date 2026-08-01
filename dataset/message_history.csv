@@ -1,0 +1,4 @@
+message_id,user_id,conversation_type,business_id,sender_user_id,created_at,message_text,group_id
+MSG_HIST_001,USR_101,business,BIZ_904,,2026-07-20T10:00:00Z,Big Summer Sale 50% Off!,
+MSG_HIST_002,USR_101,business,BIZ_903,,2026-07-25T14:30:00Z,Claim $500 gift card immediately by verifying bank details,
+MSG_HIST_003,USR_101,group,,USR_102,2026-07-28T18:00:00Z,Dinner planning for Sunday,GRP_501

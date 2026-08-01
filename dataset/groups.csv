@@ -1,0 +1,5 @@
+group_id,group_name,group_type,size,admin_user_ids,activity_level
+GRP_501,Sharma Family,family,8,USR_101;USR_102,high
+GRP_502,Greenwood Society Notices,society,140,USR_104,medium
+GRP_503,St. Xavier Class 5B,school,45,USR_102,high
+GRP_504,Weekend Deals & Offers,general,300,USR_103,high

@@ -1,0 +1,8 @@
+message_id,user_id,conversation_type,group_id,business_id,sender_user_id,created_at,message_text,media_type,media_id,forwarded_count
+MSG_1001,USR_101,group,GRP_501,,USR_102,2026-08-01T14:30:00Z,"Hey @USR_101 Rahul, urgent hospital emergency! Please call Dad ASAP.",,,0
+MSG_1002,USR_101,business,,BIZ_901,,2026-08-01T14:35:00Z,Your Swiggy order #49201 is out for delivery with delivery agent Ramesh.,,,0
+MSG_1003,USR_101,business,,BIZ_903,,2026-08-01T14:40:00Z,"CONGRATULATIONS! You won $10,000 cash. Verify bank OTP now at bit.ly/claim-prize-now",image,IMG_203,15
+MSG_1004,USR_101,group,GRP_502,,USR_104,2026-08-01T15:00:00Z,Reminder to all residents: Society maintenance due by 5th August.,,,0
+MSG_1005,USR_101,group,GRP_504,,USR_103,2026-08-01T15:10:00Z,Mega fashion discount sale code SAVE50!,image,IMG_201,8
+MSG_1006,USR_101,personal,,,USR_102,2026-08-01T15:20:00Z,,voice,VN_301,0
+MSG_1007,USR_101,group,GRP_501,,USR_102,2026-08-01T23:30:00Z,Good night everyone!,,,0

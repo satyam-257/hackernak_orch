@@ -1,0 +1,5 @@
+user_id,business_id,relationship_type,opted_out,last_interaction_days
+USR_101,BIZ_901,active_order,False,1
+USR_101,BIZ_902,payment_pending,False,2
+USR_101,BIZ_903,no_history,False,999
+USR_101,BIZ_904,opted_out,True,60

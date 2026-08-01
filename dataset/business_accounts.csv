@@ -1,0 +1,5 @@
+business_id,brand_name,is_verified,domain_matched,account_age_days,report_count
+BIZ_901,Swiggy,True,True,1200,2
+BIZ_902,HDFC Bank,True,True,2000,0
+BIZ_903,Mega Mega Sales Store,False,False,5,84
+BIZ_904,Urbanic Fashion,True,True,450,1

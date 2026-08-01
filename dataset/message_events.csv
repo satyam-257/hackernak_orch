@@ -1,0 +1,4 @@
+message_id,user_id,action,timestamp
+MSG_HIST_001,USR_101,dismissed,2026-07-20T10:05:00Z
+MSG_HIST_002,USR_101,reported,2026-07-25T14:32:00Z
+MSG_HIST_003,USR_101,replied,2026-07-28T18:02:00Z
