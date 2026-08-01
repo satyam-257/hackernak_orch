@@ -47,18 +47,17 @@ def run_pipeline(data_dir: str = "dataset", output_file: str = "output.csv"):
     
     for idx, row in loader.messages_df.iterrows():
         msg_dict = row.to_dict()
-        msg_id = str(msg_dict.get('message_id', f'MSG_{idx}'))
-        media_type = str(msg_dict.get('media_type', '')).lower()
-        media_id = str(msg_dict.get('media_id', ''))
+        media_type = str(msg_dict.get('media_type', '')).strip().lower()
+        media_id = str(msg_dict.get('media_id', '')).strip()
         
-        # Multimodal feature extraction
+        # Multimodal feature extraction with loader metadata fallbacks
         mm_info = {}
         if media_type == 'image' and media_id:
-            img_rel_path = loader.images_map.get(media_id, f"media/{media_id}.jpg")
-            mm_info = multimodal_proc.process_image(media_id, img_rel_path)
+            loader_info = loader.images_map.get(media_id, {})
+            mm_info = multimodal_proc.process_image(media_id, loader_info)
         elif media_type == 'voice' and media_id:
-            vn_rel_path = loader.voice_notes_map.get(media_id, f"media/{media_id}.mp3")
-            mm_info = multimodal_proc.process_voice_note(media_id, vn_rel_path)
+            loader_info = loader.voice_notes_map.get(media_id, {})
+            mm_info = multimodal_proc.process_voice_note(media_id, loader_info)
 
         # Signal extraction & Personalized feature calculation
         features = extractor.extract_features(msg_dict, mm_info)
@@ -67,11 +66,11 @@ def run_pipeline(data_dir: str = "dataset", output_file: str = "output.csv"):
         pred = engine.route_message(msg_dict, features)
         predictions.append(pred)
 
-    # Step 5: Validate and format predictions
-    print("\n[4/5] Validating output schema and constraints...")
-    validated_preds = validator.validate_all(predictions)
+    # Step 5: Validate and format predictions against expected dataset
+    print("\n[4/5] Validating output schema, sequence, and constraints...")
+    validated_preds = validator.validate_all(predictions, loader.messages_df)
 
-    # Format to DataFrame with exact column order
+    # Format to DataFrame with exact required column order
     output_df = pd.DataFrame(validated_preds)[
         ['message_id', 'action', 'message_type', 'reason', 'confidence', 'evidence_message_ids']
     ]

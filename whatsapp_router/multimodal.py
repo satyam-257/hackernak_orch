@@ -4,25 +4,32 @@ from typing import Dict, Any, Optional
 
 class MultimodalProcessor:
     """
-    Ingests media files (images and voice notes) and extracts text, intent, and signals.
+    Ingests media files (images and voice notes) and combines ground-truth CSV metadata
+    with local OCR / audio signals.
     """
     def __init__(self, data_dir: str = "dataset"):
         self.data_dir = data_dir
         self.media_dir = os.path.join(data_dir, "media")
 
-    def process_image(self, image_id: str, relative_path: str = "") -> Dict[str, Any]:
+    def process_image(self, image_id: str, loader_info: Dict[str, Any] = None) -> Dict[str, Any]:
         """
-        Processes an image file, extracting text (OCR) and visual signals.
+        Processes an image file using loader metadata (headline, caption, ocr_text) with local PIL/pytesseract fallback.
         """
+        if loader_info is None:
+            loader_info = {}
+
+        relative_path = loader_info.get('image_path', f"media/{image_id}.jpg")
         full_path = os.path.join(self.data_dir, relative_path) if relative_path else os.path.join(self.media_dir, f"{image_id}.jpg")
         
-        extracted_text = ""
-        has_qr_code = False
-        has_discount_banner = False
-        has_bank_details = False
+        # Primary: CSV metadata text (headline, ocr_text, caption)
+        extracted_text = (
+            str(loader_info.get('ocr_text', '')) or
+            str(loader_info.get('headline', '')) or
+            str(loader_info.get('caption', ''))
+        ).strip()
 
-        # Attempt PIL / pytesseract OCR if image exists
-        if os.path.exists(full_path):
+        # Fallback: Attempt PIL / pytesseract OCR if image file exists and text is missing
+        if not extracted_text and os.path.exists(full_path):
             try:
                 from PIL import Image
                 img = Image.open(full_path)
@@ -30,20 +37,14 @@ class MultimodalProcessor:
                     import pytesseract
                     extracted_text = pytesseract.image_to_string(img).strip()
                 except Exception:
-                    # Fallback text extraction or image dimensions check
                     extracted_text = f"Image poster ID {image_id}"
-            except Exception as e:
+            except Exception:
                 extracted_text = f"Image media ID {image_id}"
-        else:
-            extracted_text = ""
 
         lower_text = extracted_text.lower()
-        if any(k in lower_text for k in ['off', 'discount', '%', 'sale', 'buy 1 get 1', 'promo']):
-            has_discount_banner = True
-        if any(k in lower_text for k in ['scan', 'qr', 'upi', 'paytm', 'gpay']):
-            has_qr_code = True
-        if any(k in lower_text for k in ['bank', 'account no', 'ifsc', 'transfer']):
-            has_bank_details = True
+        has_discount_banner = bool(re.search(r'\b(off|discount|%|sale|buy 1 get 1|promo|save)\b', lower_text))
+        has_qr_code = bool(re.search(r'\b(scan|qr|upi|paytm|gpay|phonepe)\b', lower_text))
+        has_bank_details = bool(re.search(r'\b(bank|account no|ifsc|transfer|verify otp|claim reward)\b', lower_text))
 
         return {
             'image_id': image_id,
@@ -54,19 +55,23 @@ class MultimodalProcessor:
             'file_exists': os.path.exists(full_path)
         }
 
-    def process_voice_note(self, vn_id: str, relative_path: str = "") -> Dict[str, Any]:
+    def process_voice_note(self, vn_id: str, loader_info: Dict[str, Any] = None) -> Dict[str, Any]:
         """
-        Processes a voice note audio file, extracting audio transcription and metadata.
+        Processes a voice note audio file using loader metadata (transcript) with local SpeechRecognition fallback.
         """
+        if loader_info is None:
+            loader_info = {}
+
+        relative_path = loader_info.get('file_path', loader_info.get('voice_note_path', f"media/{vn_id}.mp3"))
         full_path = os.path.join(self.data_dir, relative_path) if relative_path else os.path.join(self.media_dir, f"{vn_id}.mp3")
 
-        transcript = ""
-        is_urgent_tone = False
-        duration_seconds = 0
+        # Primary: CSV metadata transcript
+        transcript = str(loader_info.get('transcript', '')).strip()
+        duration_seconds = float(loader_info.get('duration_sec', loader_info.get('duration_seconds', 0)) or 0)
 
-        if os.path.exists(full_path):
+        # Fallback: Speech recognition if file exists and transcript missing
+        if not transcript and os.path.exists(full_path):
             try:
-                # Attempt whisper or speech_recognition if available
                 import speech_recognition as sr
                 recognizer = sr.Recognizer()
                 with sr.AudioFile(full_path) as source:
@@ -74,12 +79,9 @@ class MultimodalProcessor:
                     transcript = recognizer.recognize_google(audio)
             except Exception:
                 transcript = f"Voice note transcript ID {vn_id}"
-        else:
-            transcript = ""
 
         lower_t = transcript.lower()
-        if any(k in lower_t for k in ['urgent', 'emergency', 'asap', 'immediately', 'call back', 'please respond']):
-            is_urgent_tone = True
+        is_urgent_tone = bool(re.search(r'\b(urgent|emergency|asap|immediately|call back|please respond|help)\b', lower_t))
 
         return {
             'voice_note_id': vn_id,

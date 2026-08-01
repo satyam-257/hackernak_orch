@@ -1,8 +1,9 @@
+import pandas as pd
 from typing import Dict, Any, List
 
 class OutputValidator:
     """
-    Ensures predictions strictly satisfy schema bounds, enum values, and formatting rules.
+    Ensures predictions strictly satisfy schema bounds, enum values, non-empty text, and formatting rules.
     """
     ALLOWED_ACTIONS = {'notify', 'digest', 'mute'}
     ALLOWED_MESSAGE_TYPES = {
@@ -39,16 +40,23 @@ class OutputValidator:
             conf = 0.8
         cleaned['confidence'] = round(conf, 2)
 
-        # 5. Evidence Message IDs validation
+        # 5. Evidence Message IDs validation (Strict Semicolon Formatting)
         ev = str(cleaned.get('evidence_message_ids', '')).strip()
         if not ev or ev.lower() in ['', 'null', 'nan', 'none']:
             cleaned['evidence_message_ids'] = 'none'
         else:
-            # Ensure valid semicolon structure
             parts = [p.strip() for p in ev.split(';') if p.strip()]
             cleaned['evidence_message_ids'] = ';'.join(parts) if parts else 'none'
 
         return cleaned
 
-    def validate_all(self, predictions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        return [self.validate_row(p) for p in predictions]
+    def validate_all(self, predictions: List[Dict[str, Any]], expected_df: pd.DataFrame = None) -> List[Dict[str, Any]]:
+        validated = [self.validate_row(p) for p in predictions]
+
+        if expected_df is not None and len(expected_df) > 0:
+            assert len(validated) == len(expected_df), f"Row count mismatch! Generated {len(validated)}, expected {len(expected_df)}"
+            input_ids = [str(x).strip() for x in expected_df['message_id'].tolist()]
+            output_ids = [v['message_id'] for v in validated]
+            assert input_ids == output_ids, "Message ID sequence mismatch between input messages.csv and output.csv!"
+
+        return validated

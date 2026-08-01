@@ -2,7 +2,7 @@ from typing import Dict, Any, List
 
 class EvidenceRetriever:
     """
-    Searches message_history and message_events to retrieve semicolon-separated historical evidence IDs.
+    High-performance O(1) evidence retriever ranking historical message IDs by action relevance & recency.
     """
     def __init__(self, data_loader):
         self.loader = data_loader
@@ -13,47 +13,50 @@ class EvidenceRetriever:
         business_id = features['business_id']
         group_id = features['group_id']
         
-        evidence_ids = []
+        candidate_ids = []
 
-        # 1. Search business history matches
+        # 1. Look up history via O(1) inverted indices
         if business_id:
-            for m_id, hist in self.loader.message_history_by_id.items():
-                if str(hist.get('business_id', '')) == business_id and str(hist.get('user_id', '')) == user_id:
-                    events = self.loader.message_events_by_id.get(m_id, [])
-                    actions = [e.get('action', '') for e in events]
-                    if decision_action == 'mute' and any(a in ['dismissed', 'muted', 'reported'] for a in actions):
-                        evidence_ids.append(m_id)
-                    elif decision_action == 'notify' and any(a in ['opened', 'replied'] for a in actions):
-                        evidence_ids.append(m_id)
-                    elif decision_action == 'digest':
-                        evidence_ids.append(m_id)
+            candidate_ids.extend(self.loader.history_by_user_business.get((user_id, business_id), []))
+        if sender_user_id:
+            candidate_ids.extend(self.loader.history_by_user_sender.get((user_id, sender_user_id), []))
+        if group_id:
+            candidate_ids.extend(self.loader.history_by_user_group.get((user_id, group_id), []))
 
-        # 2. Search group / sender history matches
-        if sender_user_id and len(evidence_ids) < 3:
-            for m_id, hist in self.loader.message_history_by_id.items():
-                if str(hist.get('sender_user_id', '')) == sender_user_id and str(hist.get('user_id', '')) == user_id:
-                    events = self.loader.message_events_by_id.get(m_id, [])
-                    actions = [e.get('action', '') for e in events]
-                    if decision_action == 'notify' and any(a in ['replied', 'opened'] for a in actions):
-                        evidence_ids.append(m_id)
-                    elif decision_action == 'mute' and any(a in ['dismissed', 'muted'] for a in actions):
-                        evidence_ids.append(m_id)
+        # Rank candidates by relevance score
+        scored_candidates = []
+        for m_id in candidate_ids:
+            events = self.loader.message_events_by_id.get(m_id, [])
+            actions = [e.get('action', '').lower() for e in events]
+            
+            score = 0.0
+            if decision_action == 'mute':
+                if any(a in ['reported', 'muted', 'dismissed'] for a in actions):
+                    score += 5.0
+                if 'reported' in actions:
+                    score += 5.0
+            elif decision_action == 'notify':
+                if any(a in ['replied', 'opened'] for a in actions):
+                    score += 5.0
+                if 'replied' in actions:
+                    score += 3.0
+            elif decision_action == 'digest':
+                if any(a in ['opened', 'read'] for a in actions):
+                    score += 3.0
 
-        # 3. Search scam/spam pattern evidence
-        if features['scam_risk_score'] > 0.5 and len(evidence_ids) < 3:
-            for m_id, hist in self.loader.message_history_by_id.items():
-                events = self.loader.message_events_by_id.get(m_id, [])
-                if any(e.get('action', '') == 'reported' for e in events):
-                    evidence_ids.append(m_id)
+            scored_candidates.append((score, m_id))
 
-        # Deduplicate while keeping order, limit to max 3
+        # Sort descending by relevance score
+        scored_candidates.sort(key=lambda x: x[0], reverse=True)
+
+        # Deduplicate while selecting top evidence IDs
         seen = set()
-        deduped = []
-        for eid in evidence_ids:
-            if eid not in seen:
-                seen.add(eid)
-                deduped.append(eid)
-            if len(deduped) >= 3:
+        selected = []
+        for score, m_id in scored_candidates:
+            if m_id not in seen:
+                seen.add(m_id)
+                selected.append(m_id)
+            if len(selected) >= 3:
                 break
 
-        return ";".join(deduped) if deduped else "none"
+        return ";".join(selected) if selected else "none"

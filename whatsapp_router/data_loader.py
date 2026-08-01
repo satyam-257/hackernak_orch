@@ -1,10 +1,11 @@
 import os
 import pandas as pd
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List, Tuple
 
 class DataLoader:
     """
-    Loads and builds indexed representations of WhatsApp router datasets.
+    Loads and builds fast indexed representations and empirical reaction matrices
+    for WhatsApp router datasets.
     """
     def __init__(self, data_dir: str = "dataset"):
         self.data_dir = data_dir
@@ -21,17 +22,27 @@ class DataLoader:
         self.voice_notes_df: Optional[pd.DataFrame] = None
         self.daily_summary_df: Optional[pd.DataFrame] = None
 
-        # Pre-built indices
+        # Pre-built maps
         self.user_map: Dict[str, Dict[str, Any]] = {}
         self.group_map: Dict[str, Dict[str, Any]] = {}
-        self.group_member_map: Dict[tuple, Dict[str, Any]] = {}
+        self.group_member_map: Dict[Tuple[str, str], Dict[str, Any]] = {}
         self.business_map: Dict[str, Dict[str, Any]] = {}
-        self.user_business_map: Dict[tuple, Dict[str, Any]] = {}
+        self.user_business_map: Dict[Tuple[str, str], Dict[str, Any]] = {}
         self.message_history_by_id: Dict[str, Dict[str, Any]] = {}
-        self.message_events_by_id: Dict[str, list] = {}
-        self.images_map: Dict[str, str] = {}
-        self.voice_notes_map: Dict[str, str] = {}
+        self.message_events_by_id: Dict[str, List[Dict[str, Any]]] = {}
+        self.images_map: Dict[str, Dict[str, Any]] = {}
+        self.voice_notes_map: Dict[str, Dict[str, Any]] = {}
         self.daily_summary_map: Dict[str, Dict[str, Any]] = {}
+
+        # High-performance inverted indices O(1)
+        self.history_by_user_business: Dict[Tuple[str, str], List[str]] = {}
+        self.history_by_user_sender: Dict[Tuple[str, str], List[str]] = {}
+        self.history_by_user_group: Dict[Tuple[str, str], List[str]] = {}
+        
+        # Empirical Crowd Metrics
+        self.global_sender_reports: Dict[str, int] = {}
+        self.global_business_reports: Dict[str, int] = {}
+        self.empirical_user_reply_rates: Dict[Tuple[str, str], float] = {}
 
     def load_all(self):
         """Loads all CSV files from data_dir and builds indexing structures."""
@@ -55,7 +66,6 @@ class DataLoader:
         if os.path.exists(filepath):
             try:
                 df = pd.read_csv(filepath)
-                # Ensure empty string fill for NaN text columns
                 return df.fillna('')
             except Exception as e:
                 print(f"[Warning] Failed to parse {filepath}: {e}")
@@ -67,75 +77,95 @@ class DataLoader:
         # Index users
         if self.users_df is not None:
             for _, row in self.users_df.iterrows():
-                u_id = str(row.get('user_id', ''))
+                u_id = str(row.get('user_id', '')).strip()
                 if u_id:
                     self.user_map[u_id] = row.to_dict()
 
         # Index groups
         if self.groups_df is not None:
             for _, row in self.groups_df.iterrows():
-                g_id = str(row.get('group_id', ''))
+                g_id = str(row.get('group_id', '')).strip()
                 if g_id:
                     self.group_map[g_id] = row.to_dict()
 
         # Index group members
         if self.group_members_df is not None:
             for _, row in self.group_members_df.iterrows():
-                u_id = str(row.get('user_id', ''))
-                g_id = str(row.get('group_id', ''))
+                u_id = str(row.get('user_id', '')).strip()
+                g_id = str(row.get('group_id', '')).strip()
                 if u_id and g_id:
                     self.group_member_map[(u_id, g_id)] = row.to_dict()
 
         # Index business accounts
         if self.business_accounts_df is not None:
             for _, row in self.business_accounts_df.iterrows():
-                b_id = str(row.get('business_id', ''))
+                b_id = str(row.get('business_id', '')).strip()
                 if b_id:
                     self.business_map[b_id] = row.to_dict()
 
         # Index user business history
         if self.user_business_history_df is not None:
             for _, row in self.user_business_history_df.iterrows():
-                u_id = str(row.get('user_id', ''))
-                b_id = str(row.get('business_id', ''))
+                u_id = str(row.get('user_id', '')).strip()
+                b_id = str(row.get('business_id', '')).strip()
                 if u_id and b_id:
                     self.user_business_map[(u_id, b_id)] = row.to_dict()
 
-        # Index message history
+        # Index message history & build inverted indices
         if self.message_history_df is not None:
             for _, row in self.message_history_df.iterrows():
-                m_id = str(row.get('message_id', ''))
+                m_id = str(row.get('message_id', '')).strip()
+                u_id = str(row.get('user_id', '')).strip()
+                b_id = str(row.get('business_id', '')).strip()
+                s_id = str(row.get('sender_user_id', '')).strip()
+                g_id = str(row.get('group_id', '')).strip()
+
                 if m_id:
                     self.message_history_by_id[m_id] = row.to_dict()
+                    if u_id and b_id:
+                        self.history_by_user_business.setdefault((u_id, b_id), []).append(m_id)
+                    if u_id and s_id:
+                        self.history_by_user_sender.setdefault((u_id, s_id), []).append(m_id)
+                    if u_id and g_id:
+                        self.history_by_user_group.setdefault((u_id, g_id), []).append(m_id)
 
-        # Index message events
+        # Index message events & calculate global Crowd Reports
         if self.message_events_df is not None:
             for _, row in self.message_events_df.iterrows():
-                m_id = str(row.get('message_id', ''))
+                m_id = str(row.get('message_id', '')).strip()
+                action = str(row.get('action', '')).strip().lower()
                 if m_id:
                     if m_id not in self.message_events_by_id:
                         self.message_events_by_id[m_id] = []
                     self.message_events_by_id[m_id].append(row.to_dict())
 
-        # Index images
+                    # Aggregate crowd report metrics
+                    if action == 'reported':
+                        hist = self.message_history_by_id.get(m_id, {})
+                        s_id = str(hist.get('sender_user_id', '')).strip()
+                        b_id = str(hist.get('business_id', '')).strip()
+                        if s_id:
+                            self.global_sender_reports[s_id] = self.global_sender_reports.get(s_id, 0) + 1
+                        if b_id:
+                            self.global_business_reports[b_id] = self.global_business_reports.get(b_id, 0) + 1
+
+        # Index images with rich metadata fallback
         if self.images_df is not None:
             for _, row in self.images_df.iterrows():
-                img_id = str(row.get('image_id', ''))
-                img_path = str(row.get('image_path', ''))
+                img_id = str(row.get('image_id', '')).strip()
                 if img_id:
-                    self.images_map[img_id] = img_path
+                    self.images_map[img_id] = row.to_dict()
 
-        # Index voice notes
+        # Index voice notes with rich metadata fallback
         if self.voice_notes_df is not None:
             for _, row in self.voice_notes_df.iterrows():
-                vn_id = str(row.get('voice_note_id', ''))
-                vn_path = str(row.get('file_path', row.get('voice_note_path', '')))
+                vn_id = str(row.get('voice_note_id', '')).strip()
                 if vn_id:
-                    self.voice_notes_map[vn_id] = vn_path
+                    self.voice_notes_map[vn_id] = row.to_dict()
 
         # Index daily notification summary
         if self.daily_summary_df is not None:
             for _, row in self.daily_summary_df.iterrows():
-                u_id = str(row.get('user_id', ''))
+                u_id = str(row.get('user_id', '')).strip()
                 if u_id:
                     self.daily_summary_map[u_id] = row.to_dict()
