@@ -5,4 +5,4 @@ MSG_1003,mute,scam,"High risk scam indicators, unverified domain or suspicious l
 MSG_1004,notify,payment,Payment notice or due reminder from group admin.,0.94,none
 MSG_1005,mute,promotion,Message from explicitly muted group.,0.93,none
 MSG_1006,notify,urgent,Urgent personal message from contact.,0.94,MSG_HIST_003
-MSG_1007,digest,greeting,Routine family chat activity during quiet hours.,0.86,MSG_HIST_003
+MSG_1007,notify,personal,Family group admin communication during active hours.,0.9,MSG_HIST_003

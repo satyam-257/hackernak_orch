@@ -1,6 +1,7 @@
 import re
 from datetime import datetime
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
+from whatsapp_router.data_loader import _norm_id
 
 class FeatureExtractor:
     """
@@ -10,15 +11,15 @@ class FeatureExtractor:
         self.loader = data_loader
 
     def extract_features(self, msg: Dict[str, Any], multimodal_info: Dict[str, Any]) -> Dict[str, Any]:
-        user_id = str(msg.get('user_id', '')).strip()
+        user_id = _norm_id(msg.get('user_id', ''))
         conversation_type = str(msg.get('conversation_type', '')).strip().lower()
-        group_id = str(msg.get('group_id', '')).strip()
-        business_id = str(msg.get('business_id', '')).strip()
-        sender_user_id = str(msg.get('sender_user_id', '')).strip()
+        group_id = _norm_id(msg.get('group_id', ''))
+        business_id = _norm_id(msg.get('business_id', ''))
+        sender_user_id = _norm_id(msg.get('sender_user_id', ''))
         created_at_str = str(msg.get('created_at', '')).strip()
         raw_text = str(msg.get('message_text', '')).strip()
         media_type = str(msg.get('media_type', '')).strip().lower()
-        media_id = str(msg.get('media_id', '')).strip()
+        media_id = _norm_id(msg.get('media_id', ''))
         forwarded_count = int(msg.get('forwarded_count', 0) or 0)
 
         # Merge text with OCR or voice transcript
@@ -40,7 +41,7 @@ class FeatureExtractor:
         # 2. Group context features
         group_info = self.loader.group_map.get(group_id, {})
         group_type = str(group_info.get('group_type', '')).strip().lower()
-        admin_ids = [str(x).strip() for x in str(group_info.get('admin_user_ids', '')).split(';') if x.strip()]
+        admin_ids = [_norm_id(x) for x in str(group_info.get('admin_user_ids', '')).split(';') if _norm_id(x)]
 
         group_member_info = self.loader.group_member_map.get((user_id, group_id), {})
         is_muted_group = bool(group_member_info.get('is_muted', False) or (str(group_member_info.get('mute_state', '')).strip().lower() == 'muted'))
@@ -135,6 +136,27 @@ class FeatureExtractor:
             'daily_count': daily_count
         }
 
+    def _parse_hour(self, val: Any) -> Optional[int]:
+        """Parses hour integer from strings like '22:00', '10:00 PM', or numbers."""
+        if val is None or pd.isna(val) or val == '':
+            return None
+        s = str(val).strip().upper()
+        if 'PM' in s:
+            parts = re.split(r'[:\s]', s)
+            h = int(parts[0])
+            return (h % 12) + 12
+        elif 'AM' in s:
+            parts = re.split(r'[:\s]', s)
+            h = int(parts[0])
+            return h % 12
+        elif ':' in s:
+            return int(s.split(':')[0])
+        else:
+            try:
+                return int(float(s))
+            except Exception:
+                return None
+
     def _check_quiet_hours(self, created_at_str: str, user_info: Dict[str, Any]) -> bool:
         if not created_at_str or not user_info:
             return False
@@ -143,7 +165,11 @@ class FeatureExtractor:
         if not quiet_start or not quiet_end:
             return False
         try:
-            # Flexible datetime parsing
+            s_hour = self._parse_hour(quiet_start)
+            e_hour = self._parse_hour(quiet_end)
+            if s_hour is None or e_hour is None:
+                return False
+
             dt = None
             if isinstance(created_at_str, (int, float)):
                 dt = datetime.fromtimestamp(created_at_str)
@@ -152,9 +178,6 @@ class FeatureExtractor:
                 dt = datetime.fromisoformat(s_clean)
             
             hour = dt.hour
-            s_hour = int(str(quiet_start).split(':')[0])
-            e_hour = int(str(quiet_end).split(':')[0])
-
             if s_hour > e_hour: # Overnight quiet hours e.g. 22:00 to 07:00
                 return hour >= s_hour or hour < e_hour
             else:
